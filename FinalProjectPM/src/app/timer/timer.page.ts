@@ -1,12 +1,63 @@
-import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
+import { Component, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import { AlertController, IonButton, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { addOutline, pauseOutline, playOutline, removeOutline } from 'ionicons/icons';
+
+import { MatchService } from '../services/match.service';
 
 @Component({
   selector: 'app-timer',
   templateUrl: './timer.page.html',
   styleUrls: ['./timer.page.scss'],
-  imports: [IonContent, IonHeader, IonTitle, IonToolbar, CommonModule, FormsModule],
+  imports: [IonButton, IonContent, IonHeader, IonIcon, IonTitle, IonToolbar],
 })
-export class TimerPage {}
+export class TimerPage {
+  private readonly router = inject(Router);
+  private readonly alertController = inject(AlertController);
+  readonly match = inject(MatchService);
+
+  constructor() {
+    addIcons({ addOutline, pauseOutline, playOutline, removeOutline });
+  }
+
+  ionViewWillEnter(): void {
+    if (!this.match.hasMatch()) {
+      void this.router.navigate(['/tabs/home']);
+    }
+  }
+
+  endMatch(): void {
+    this.match.end();
+    void this.router.navigate(['/tabs/home']);
+  }
+
+  async editTime(): Promise<void> {
+    if (this.match.running()) {
+      return;
+    }
+    const totalSeconds = Math.ceil(this.match.remainingMs() / 1000);
+    const alert = await this.alertController.create({
+      header: 'Upravit čas',
+      inputs: [
+        { name: 'minutes', type: 'number', placeholder: 'Minuty', min: 0, value: Math.floor(totalSeconds / 60) },
+        { name: 'seconds', type: 'number', placeholder: 'Sekundy', min: 0, max: 59, value: totalSeconds % 60 },
+      ],
+      buttons: [
+        { text: 'Zrušit', role: 'cancel' },
+        {
+          text: 'Uložit',
+          role: 'confirm',
+          handler: (data: { minutes: string; seconds: string }): void => {
+            const minutes = Number(data.minutes);
+            const seconds = Number(data.seconds);
+            if (Number.isFinite(minutes) && Number.isFinite(seconds)) {
+              this.match.setRemainingSeconds(minutes * 60 + seconds);
+            }
+          },
+        },
+      ],
+    });
+    await alert.present();
+  }
+}
