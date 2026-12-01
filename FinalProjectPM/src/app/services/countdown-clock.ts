@@ -40,7 +40,7 @@ export class CountdownClock {
   }
 
   setRemaining(ms: number): void {
-    this.remainingAtStartMs = Math.min(this.durationMs, Math.max(0, ms));
+    this.remainingAtStartMs = Math.max(0, ms);
     if (this.startedAt !== null) {
       this.startedAt = this.now();
     }
