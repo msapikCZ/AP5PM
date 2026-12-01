@@ -1,0 +1,63 @@
+.clock {
+  margin: 1rem 0;
+  font-size: 6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-align: center;
+}
+
+.clock-over {
+  color: var(--ion-color-danger);
+}
+
+.scoreboard {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-around;
+  margin: 1.5rem 0;
+}
+
+.team {
+  flex: 1;
+  text-align: center;
+}
+
+.team-name {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--ion-color-medium);
+}
+
+.score {
+  margin: 0.5rem 0;
+  font-size: 4rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.score-buttons {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.main-button {
+  margin-top: 2rem;
+}
+
+.time-adjust,
+.period-adjust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  justify-content: center;
+}
+
+.period-adjust {
+  margin-top: 0.5rem;
+}
+
+.exit-button {
+  margin-top: 1rem;
+}

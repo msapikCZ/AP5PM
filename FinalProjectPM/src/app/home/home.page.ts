@@ -1,12 +1,11 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import {
   IonHeader,
   IonToolbar,
   IonTitle,
   IonContent,
-  IonButtons,
   IonButton,
   IonIcon,
   IonCard,
@@ -29,12 +28,10 @@ import { MatchService } from '../services/match.service';
   styleUrls: ['home.page.scss'],
   imports: [
     FormsModule,
-    RouterLink,
     IonHeader,
     IonToolbar,
     IonTitle,
     IonContent,
-    IonButtons,
     IonButton,
     IonIcon,
     IonCard,
@@ -65,12 +62,12 @@ export class HomePage {
   }
 
   startMatch(): void {
-    this.matchService.config = {
+    this.matchService.start({
       homeName: this.homeName.trim() || 'Domácí',
       awayName: this.awayName.trim() || 'Hosté',
       periods: this.periods,
       periodMinutes: this.periodMinutes,
-    };
-    void this.router.navigate(['/timer']);
+    });
+    void this.router.navigate(['/tabs/timer']);
   }
 }

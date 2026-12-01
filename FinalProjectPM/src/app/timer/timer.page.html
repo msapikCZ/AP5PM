@@ -1,13 +1,82 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>timer</ion-title>
+    <ion-title>Třetina {{ match.period() }} / {{ match.totalPeriods() }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
-  <ion-header collapse="condense">
-    <ion-toolbar>
-      <ion-title size="large">timer</ion-title>
-    </ion-toolbar>
-  </ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <div class="clock" [class.clock-over]="match.periodOver()">{{ match.display() }}</div>
+
+  <div class="time-adjust">
+    <ion-button size="small" fill="outline" [disabled]="match.running()" (click)="match.adjustTime(-1)"
+      >−1 s</ion-button
+    >
+    <ion-button size="small" fill="clear" [disabled]="match.running()" (click)="editTime()">Upravit</ion-button>
+    <ion-button size="small" fill="outline" [disabled]="match.running()" (click)="match.adjustTime(1)">+1 s</ion-button>
+  </div>
+
+  <div class="period-adjust">
+    @for (p of match.periodNumbers(); track p) {
+    <ion-button
+      size="small"
+      [disabled]="match.running()"
+      [fill]="p === match.period() ? 'solid' : 'outline'"
+      (click)="match.setPeriod(p)"
+    >
+      {{ p }}. třetina
+    </ion-button>
+    }
+  </div>
+
+  <div class="scoreboard">
+    <div class="team">
+      <p class="team-name">{{ match.homeName() }}</p>
+      <p class="score">{{ match.homeScore() }}</p>
+      <div class="score-buttons">
+        <ion-button color="danger" fill="outline" aria-label="Domácí −1" (click)="match.changeScore('home', -1)">
+          <ion-icon slot="icon-only" name="remove-outline"></ion-icon>
+        </ion-button>
+        <ion-button color="success" aria-label="Domácí +1" (click)="match.changeScore('home', 1)">
+          <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+
+    <div class="team">
+      <p class="team-name">{{ match.awayName() }}</p>
+      <p class="score">{{ match.awayScore() }}</p>
+      <div class="score-buttons">
+        <ion-button color="danger" fill="outline" aria-label="Hosté −1" (click)="match.changeScore('away', -1)">
+          <ion-icon slot="icon-only" name="remove-outline"></ion-icon>
+        </ion-button>
+        <ion-button color="success" aria-label="Hosté +1" (click)="match.changeScore('away', 1)">
+          <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+        </ion-button>
+      </div>
+    </div>
+  </div>
+
+  @if (!match.periodOver()) {
+  <ion-button class="main-button" expand="block" size="large" (click)="match.toggle()">
+    <ion-icon slot="start" [name]="match.running() ? 'pause-outline' : 'play-outline'"></ion-icon>
+    {{ match.running() ? 'Pauza' : 'Start' }}
+  </ion-button>
+  } @else if (!match.isLastPeriod()) {
+  <ion-button class="main-button" expand="block" size="large" (click)="match.nextPeriod()"> Další třetina </ion-button>
+  } @else {
+  <ion-button class="main-button" expand="block" size="large" color="medium" (click)="endMatch()">
+    Ukončit zápas
+  </ion-button>
+  }
+
+  <ion-button
+    class="exit-button"
+    expand="block"
+    [disabled]="match.running()"
+    color="danger"
+    size="large"
+    (click)="endMatch()"
+  >
+    Ukončit zápas
+  </ion-button>
 </ion-content>
