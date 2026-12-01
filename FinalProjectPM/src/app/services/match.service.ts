@@ -1,6 +1,7 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 
 import { CountdownClock } from './countdown-clock';
+import { MatchHistoryService } from './match-history.service';
 
 export interface MatchConfig {
   homeName: string;
@@ -16,6 +17,7 @@ const OVERTIME_MINUTES = 5;
 export class MatchService {
   private clock = new CountdownClock(20 * 60_000);
   private intervalId: ReturnType<typeof setInterval> | null = null;
+  private saving = false;
 
   private readonly configState = signal<MatchConfig | null>(null);
   private readonly homeScoreState = signal(0);
@@ -25,6 +27,7 @@ export class MatchService {
   private readonly periodOverState = signal(false);
   private readonly overtimeState = signal(false);
   private readonly remainingMsState = signal(0);
+  private readonly history = inject(MatchHistoryService);
 
   readonly config = this.configState.asReadonly();
   readonly homeScore = this.homeScoreState.asReadonly();
@@ -68,6 +71,29 @@ export class MatchService {
     this.overtimeState.set(false);
     this.runningState.set(false);
     this.syncTime();
+  }
+
+  
+  async saveResult(): Promise<void> {
+    const config = this.configState();
+    if (!config || this.saving) {
+      return;
+    }
+    this.saving = true;
+    try {
+      await this.history.add({
+        id: crypto.randomUUID(),
+        homeName: config.homeName,
+        awayName: config.awayName,
+        homeScore: this.homeScoreState(),
+        awayScore: this.awayScoreState(),
+        periods: config.periods,
+        overtime: this.overtimeState(),
+        createdAt: new Date().toISOString(),
+      });
+    } finally {
+      this.saving = false;
+    }
   }
 
   end(): void {

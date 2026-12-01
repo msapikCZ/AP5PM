@@ -27,9 +27,10 @@ export class TimerPage {
     }
   }
 
-  endMatch(): void {
+  async endMatch(): Promise<void> {
+    await this.match.saveResult();
+    await this.router.navigate(['/tabs/history']);
     this.match.end();
-    void this.router.navigate(['/tabs/home']);
   }
 
   async editTime(): Promise<void> {
