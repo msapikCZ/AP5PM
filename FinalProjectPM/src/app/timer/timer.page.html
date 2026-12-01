@@ -1,6 +1,6 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
-    <ion-title>Třetina {{ match.period() }} / {{ match.totalPeriods() }}</ion-title>
+    <ion-title>{{ match.periodLabel() }}</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -63,10 +63,8 @@
   </ion-button>
   } @else if (!match.isLastPeriod()) {
   <ion-button class="main-button" expand="block" size="large" (click)="match.nextPeriod()"> Další třetina </ion-button>
-  } @else {
-  <ion-button class="main-button" expand="block" size="large" color="medium" (click)="endMatch()">
-    Ukončit zápas
-  </ion-button>
+  } @else if (match.canOvertime()) {
+  <ion-button class="main-button" expand="block" size="large" (click)="match.startOvertime()"> Prodloužení </ion-button>
   }
 
   <ion-button

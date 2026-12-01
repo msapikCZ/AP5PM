@@ -10,6 +10,7 @@ export interface MatchConfig {
 }
 
 const TICK_MS = 100;
+const OVERTIME_MINUTES = 5;
 
 @Injectable({ providedIn: 'root' })
 export class MatchService {
@@ -22,6 +23,7 @@ export class MatchService {
   private readonly periodState = signal(1);
   private readonly runningState = signal(false);
   private readonly periodOverState = signal(false);
+  private readonly overtimeState = signal(false);
   private readonly remainingMsState = signal(0);
 
   readonly config = this.configState.asReadonly();
@@ -30,6 +32,7 @@ export class MatchService {
   readonly period = this.periodState.asReadonly();
   readonly running = this.runningState.asReadonly();
   readonly periodOver = this.periodOverState.asReadonly();
+  readonly overtime = this.overtimeState.asReadonly();
   readonly remainingMs = this.remainingMsState.asReadonly();
 
   readonly hasMatch = computed(() => this.configState() !== null);
@@ -37,7 +40,17 @@ export class MatchService {
   readonly awayName = computed(() => this.configState()?.awayName ?? '');
   readonly totalPeriods = computed(() => this.configState()?.periods ?? 0);
   readonly periodNumbers = computed(() => Array.from({ length: this.totalPeriods() }, (_, i) => i + 1));
-  readonly isLastPeriod = computed(() => this.periodState() >= this.totalPeriods());
+  readonly isLastPeriod = computed(() => this.overtimeState() || this.periodState() >= this.totalPeriods());
+  readonly canOvertime = computed(
+    () =>
+      this.periodOver() &&
+      !this.overtimeState() &&
+      this.periodState() >= this.totalPeriods() &&
+      this.homeScoreState() === this.awayScoreState(),
+  );
+  readonly periodLabel = computed(() =>
+    this.overtimeState() ? 'Prodloužení' : `Třetina ${this.periodState()} / ${this.totalPeriods()}`,
+  );
   readonly display = computed(() => {
     const totalSeconds = Math.ceil(this.remainingMsState() / 1000);
     const minutes = Math.floor(totalSeconds / 60);
@@ -52,6 +65,7 @@ export class MatchService {
     this.homeScoreState.set(0);
     this.awayScoreState.set(0);
     this.periodState.set(1);
+    this.overtimeState.set(false);
     this.runningState.set(false);
     this.syncTime();
   }
@@ -83,18 +97,27 @@ export class MatchService {
   }
 
   setPeriod(value: number): void {
-    if (value === this.periodState()) {
+    if (value === this.periodState() && !this.overtimeState()) {
       return;
     }
     this.stopTicking();
     this.runningState.set(false);
+    this.overtimeState.set(false);
     this.periodState.set(value);
-    this.clock.reset();
+    this.clock = new CountdownClock((this.configState()?.periodMinutes ?? 20) * 60_000);
     this.syncTime();
   }
 
   nextPeriod(): void {
     this.setPeriod(this.periodState() + 1);
+  }
+
+  startOvertime(): void {
+    this.stopTicking();
+    this.runningState.set(false);
+    this.overtimeState.set(true);
+    this.clock = new CountdownClock(OVERTIME_MINUTES * 60_000);
+    this.syncTime();
   }
 
   adjustTime(deltaSeconds: number): void {
