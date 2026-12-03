@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, type OnInit } from '@angular/core';
 import {
   IonAlert,
   IonButton,
@@ -18,7 +18,7 @@ import {
   ToastController,
 } from '@ionic/angular';
 
-import { MatchHistoryService, MatchSort } from '../services/match-history.service';
+import { MatchHistoryService, type MatchSort } from '../services/match-history.service';
 
 @Component({
   selector: 'app-history',
