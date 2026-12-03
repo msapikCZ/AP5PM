@@ -10,6 +10,15 @@ export interface MatchConfig {
   periodMinutes: number;
 }
 
+export interface Penalty {
+  id: string;
+  team: 'home' | 'away';
+  durationMs: number;
+  remainingMs: number;
+}
+
+const MINOR_PENALTY_MS = 2 * 60_000;
+
 const TICK_MS = 100;
 const OVERTIME_MINUTES = 5;
 
@@ -18,6 +27,7 @@ export class MatchService {
   private clock = new CountdownClock(20 * 60_000);
   private intervalId: ReturnType<typeof setInterval> | null = null;
   private saving = false;
+  private lastTickAt = 0;
 
   private readonly configState = signal<MatchConfig | null>(null);
   private readonly homeScoreState = signal(0);
@@ -28,6 +38,7 @@ export class MatchService {
   private readonly overtimeState = signal(false);
   private readonly remainingMsState = signal(0);
   private readonly history = inject(MatchHistoryService);
+  private readonly penaltiesState = signal<Penalty[]>([]);
 
   readonly config = this.configState.asReadonly();
   readonly homeScore = this.homeScoreState.asReadonly();
@@ -41,6 +52,8 @@ export class MatchService {
   readonly hasMatch = computed(() => this.configState() !== null);
   readonly homeName = computed(() => this.configState()?.homeName ?? '');
   readonly awayName = computed(() => this.configState()?.awayName ?? '');
+  readonly homePenalties = computed(() => this.penaltiesState().filter((p) => p.team === 'home'));
+  readonly awayPenalties = computed(() => this.penaltiesState().filter((p) => p.team === 'away'));
   readonly totalPeriods = computed(() => this.configState()?.periods ?? 0);
   readonly periodNumbers = computed(() => Array.from({ length: this.totalPeriods() }, (_, i) => i + 1));
   readonly isLastPeriod = computed(() => this.overtimeState() || this.periodState() >= this.totalPeriods());
@@ -71,6 +84,7 @@ export class MatchService {
     this.overtimeState.set(false);
     this.runningState.set(false);
     this.syncTime();
+    this.penaltiesState.set([]);
   }
 
   
@@ -100,15 +114,18 @@ export class MatchService {
     this.stopTicking();
     this.runningState.set(false);
     this.configState.set(null);
+    this.penaltiesState.set([]);
   }
 
   toggle(): void {
     if (this.runningState()) {
+      this.applyElapsed(); 
       this.clock.pause();
       this.stopTicking();
       this.runningState.set(false);
       this.syncTime();
     } else {
+      this.lastTickAt = Date.now();
       this.clock.start();
       this.runningState.set(true);
       this.intervalId = setInterval(() => {
@@ -117,9 +134,14 @@ export class MatchService {
     }
   }
 
+  
+
   changeScore(team: 'home' | 'away', delta: number): void {
     const score = team === 'home' ? this.homeScoreState : this.awayScoreState;
     score.update((value) => Math.max(0, value + delta));
+    if (delta > 0) {
+      this.endMinorPenaltyAfterGoal(team);
+    }
   }
 
   setPeriod(value: number): void {
@@ -146,6 +168,70 @@ export class MatchService {
     this.syncTime();
   }
 
+  addPenalty(team: 'home' | 'away', minutes: number): void {
+    this.penaltiesState.update((list) => [
+      ...list,
+      {
+        id: crypto.randomUUID(),
+        team,
+        durationMs: minutes * 60_000,
+        remainingMs: minutes * 60_000,
+      },
+    ]);
+  }
+
+  removePenalty(id: string): void {
+    this.penaltiesState.update((list) => list.filter((p) => p.id !== id));
+  }
+
+  format(ms: number): string {
+    const totalSeconds = Math.ceil(ms / 1000);
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = totalSeconds % 60;
+    return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  }
+
+  private applyElapsed(): void {
+    const now = Date.now();
+    const delta = now - this.lastTickAt;
+    this.lastTickAt = now;
+    if (delta <= 0) {
+      return;
+    }
+    this.penaltiesState.update((list) =>
+      list
+        .map((p) => ({ ...p, remainingMs: Math.max(0, p.remainingMs - delta) }))
+        .filter((p) => p.remainingMs > 0),
+    );
+  }
+
+  private endMinorPenaltyAfterGoal(scorer: 'home' | 'away'): void {
+    const opponent = scorer === 'home' ? 'away' : 'home';
+    const list = this.penaltiesState();
+    if (list.some((p) => p.team === scorer)) {
+      return;
+    }
+    const target = list.find((p) => p.team === opponent && p.durationMs === MINOR_PENALTY_MS);
+    if (target) {
+      this.removePenalty(target.id);
+    }
+  }
+
+  setPenaltyRemaining(id: string, seconds: number): void {
+    const ms = Math.max(0, seconds) * 1000;
+    if (ms === 0) {
+      this.removePenalty(id);
+      return;
+    }
+    this.penaltiesState.update((list) =>
+      list.map((p) => (p.id === id ? { ...p, remainingMs: ms, durationMs: Math.max(p.durationMs, ms) } : p)),
+    );
+  }
+
+  getPenalty(id: string): Penalty | undefined {
+    return this.penaltiesState().find((p) => p.id === id);
+  }
+
   adjustTime(deltaSeconds: number): void {
     if (this.runningState()) {
       return;
@@ -163,6 +249,7 @@ export class MatchService {
   }
 
   private tick(): void {
+    this.applyElapsed();
     this.syncTime();
     if (this.clock.remainingMs === 0) {
       this.clock.pause();
