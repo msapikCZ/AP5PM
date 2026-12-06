@@ -6,53 +6,52 @@
 
 <ion-content [fullscreen]="true" class="ion-padding">
   @if (!history.initialized()) {
-    <div class="state-message">
-      <ion-spinner></ion-spinner>
-      <p>Načítám historii…</p>
-    </div>
+  <div class="state-message">
+    <ion-spinner></ion-spinner>
+    <p>Načítám historii…</p>
+  </div>
   } @else if (history.matches().length === 0) {
-    <p class="state-message">Zatím nebyl odehrán žádný zápas.</p>
+  <p class="state-message">Zatím nebyl odehrán žádný zápas.</p>
   } @else {
-    <div class="history-header">
-      <ion-button id="delete-alert" class="delete-button" color="danger" fill="outline" size="small">Vymazat vše</ion-button>
-      <ion-alert
-        trigger="delete-alert"
-        class="custom-alert"
-        header="Opravdu chceš vymazat celou historii?"
-        [buttons]="alertButtons"
-      ></ion-alert>
-    </div>
+  <div class="history-header">
+    <ion-button id="delete-alert" class="delete-button" color="danger" fill="outline" size="small"
+      >Vymazat vše</ion-button
+    >
+    <ion-alert
+      trigger="delete-alert"
+      class="custom-alert"
+      header="Opravdu chceš vymazat celou historii?"
+      [buttons]="alertButtons"
+    ></ion-alert>
+  </div>
 
-    <ion-searchbar placeholder="Hledat tým" [debounce]="200" (ionInput)="handleSearch($event)"></ion-searchbar>
+  <ion-searchbar placeholder="Hledat tým" [debounce]="200" (ionInput)="handleSearch($event)"></ion-searchbar>
 
-    <div class="sort-container">
-      <ion-item>
-        <ion-select label="Řazení" [value]="history.sort()" (ionChange)="changeSort($event.detail.value)">
-          <ion-select-option value="date">Nejnovější</ion-select-option>
-          <ion-select-option value="name">Podle týmu</ion-select-option>
-          <ion-select-option value="goals">Podle počtu gólů</ion-select-option>
-        </ion-select>
-      </ion-item>
-    </div>
+  <div class="sort-container">
+    <ion-item>
+      <ion-select label="Řazení" [value]="history.sort()" (ionChange)="changeSort($event.detail.value)">
+        <ion-select-option value="date">Nejnovější</ion-select-option>
+        <ion-select-option value="name">Podle týmu</ion-select-option>
+        <ion-select-option value="goals">Podle počtu gólů</ion-select-option>
+      </ion-select>
+    </ion-item>
+  </div>
 
-    <ion-list>
-      @for (match of history.filteredMatches(); track match.id) {
-        <ion-item>
-          <ion-label>
-            <h2>{{ match.homeName }} – {{ match.awayName }}</h2>
-            <p>
-              {{ match.createdAt | date: 'd. M. y, HH:mm' }}
-              @if (match.overtime) { · po prodloužení }
-            </p>
-          </ion-label>
+  <ion-list>
+    @for (match of history.filteredMatches(); track match.id) {
+    <ion-item>
+      <ion-label>
+        <h2>{{ match.homeName }} – {{ match.awayName }}</h2>
+        <p>{{ match.createdAt | date: 'd. M. y, HH:mm' }} @if (match.overtime) { · po prodloužení }</p>
+      </ion-label>
 
-          <ion-note slot="end">{{ match.homeScore }} : {{ match.awayScore }}</ion-note>
+      <ion-note slot="end">{{ match.homeScore }} : {{ match.awayScore }}</ion-note>
 
-          <ion-button slot="end" color="danger" fill="clear" aria-label="Odstranit zápas" (click)="remove(match.id)">
-            Odstranit
-          </ion-button>
-        </ion-item>
-      }
-    </ion-list>
+      <ion-button slot="end" color="danger" fill="clear" aria-label="Odstranit zápas" (click)="remove(match.id)">
+        Odstranit
+      </ion-button>
+    </ion-item>
+    }
+  </ion-list>
   }
 </ion-content>

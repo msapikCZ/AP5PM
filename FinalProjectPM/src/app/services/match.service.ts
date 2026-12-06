@@ -87,7 +87,6 @@ export class MatchService {
     this.penaltiesState.set([]);
   }
 
-  
   async saveResult(): Promise<void> {
     const config = this.configState();
     if (!config || this.saving) {
@@ -119,7 +118,7 @@ export class MatchService {
 
   toggle(): void {
     if (this.runningState()) {
-      this.applyElapsed(); 
+      this.applyElapsed();
       this.clock.pause();
       this.stopTicking();
       this.runningState.set(false);
@@ -133,8 +132,6 @@ export class MatchService {
       }, TICK_MS);
     }
   }
-
-  
 
   changeScore(team: 'home' | 'away', delta: number): void {
     const score = team === 'home' ? this.homeScoreState : this.awayScoreState;
@@ -199,9 +196,7 @@ export class MatchService {
       return;
     }
     this.penaltiesState.update((list) =>
-      list
-        .map((p) => ({ ...p, remainingMs: Math.max(0, p.remainingMs - delta) }))
-        .filter((p) => p.remainingMs > 0),
+      list.map((p) => ({ ...p, remainingMs: Math.max(0, p.remainingMs - delta) })).filter((p) => p.remainingMs > 0),
     );
   }
 
