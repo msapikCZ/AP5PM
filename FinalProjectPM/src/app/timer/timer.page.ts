@@ -1,6 +1,15 @@
 import { Component, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { AlertController, IonButton, IonContent, IonHeader, IonIcon, IonChip, IonTitle, IonToolbar } from '@ionic/angular';
+import {
+  AlertController,
+  IonButton,
+  IonContent,
+  IonHeader,
+  IonIcon,
+  IonChip,
+  IonTitle,
+  IonToolbar,
+} from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { addOutline, pauseOutline, playOutline, removeOutline } from 'ionicons/icons';
 

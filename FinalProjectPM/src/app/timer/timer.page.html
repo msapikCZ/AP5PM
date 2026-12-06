@@ -41,13 +41,27 @@
         </ion-button>
       </div>
       <div class="penalties">
-        <ion-button size="small" color="warning" fill="outline" aria-label="Domácí trest 2 minuty" (click)="match.addPenalty('home', 2)">+2 min</ion-button>
-        <ion-button size="small" color="danger" fill="outline" aria-label="Domácí trest 5 minut" (click)="match.addPenalty('home', 5)">+5 min</ion-button>
+        <ion-button
+          size="small"
+          color="warning"
+          fill="outline"
+          aria-label="Domácí trest 2 minuty"
+          (click)="match.addPenalty('home', 2)"
+          >+2 min</ion-button
+        >
+        <ion-button
+          size="small"
+          color="danger"
+          fill="outline"
+          aria-label="Domácí trest 5 minut"
+          (click)="match.addPenalty('home', 5)"
+          >+5 min</ion-button
+        >
       </div>
       @for (p of match.homePenalties(); track p.id) {
-        <ion-chip color="warning" aria-label="Upravit trest" (click)="editPenalty(p.id)">
-          {{ match.format(p.remainingMs) }}
-        </ion-chip>
+      <ion-chip color="warning" aria-label="Upravit trest" (click)="editPenalty(p.id)">
+        {{ match.format(p.remainingMs) }}
+      </ion-chip>
       }
     </div>
 
@@ -63,13 +77,27 @@
         </ion-button>
       </div>
       <div class="penalties">
-        <ion-button size="small" color="warning" fill="outline" aria-label="Hosté trest 2 minuty" (click)="match.addPenalty('away', 2)">+2 min</ion-button>
-        <ion-button size="small" color="danger" fill="outline" aria-label="Hosté trest 5 minut" (click)="match.addPenalty('away', 5)">+5 min</ion-button>
+        <ion-button
+          size="small"
+          color="warning"
+          fill="outline"
+          aria-label="Hosté trest 2 minuty"
+          (click)="match.addPenalty('away', 2)"
+          >+2 min</ion-button
+        >
+        <ion-button
+          size="small"
+          color="danger"
+          fill="outline"
+          aria-label="Hosté trest 5 minut"
+          (click)="match.addPenalty('away', 5)"
+          >+5 min</ion-button
+        >
       </div>
       @for (p of match.awayPenalties(); track p.id) {
-        <ion-chip color="warning" aria-label="Upravit trest" (click)="editPenalty(p.id)">
-          {{ match.format(p.remainingMs) }}
-        </ion-chip>
+      <ion-chip color="warning" aria-label="Upravit trest" (click)="editPenalty(p.id)">
+        {{ match.format(p.remainingMs) }}
+      </ion-chip>
       }
     </div>
   </div>

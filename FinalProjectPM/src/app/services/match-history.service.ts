@@ -21,9 +21,7 @@ export class MatchHistoryService {
   readonly sort = this.sortState.asReadonly();
   readonly filter = this.filterState.asReadonly();
 
-  readonly totalGoals = computed(() =>
-    this.matchesState().reduce((sum, m) => sum + m.homeScore + m.awayScore, 0),
-  );
+  readonly totalGoals = computed(() => this.matchesState().reduce((sum, m) => sum + m.homeScore + m.awayScore, 0));
 
   readonly filteredMatches = computed(() => {
     const query = this.searchState().trim().toLowerCase();
@@ -37,9 +35,7 @@ export class MatchHistoryService {
       case 'name':
         return [...items].sort((a, b) => a.homeName.localeCompare(b.homeName, 'cs'));
       case 'goals':
-        return [...items].sort(
-          (a, b) => b.homeScore + b.awayScore - (a.homeScore + a.awayScore),
-        );
+        return [...items].sort((a, b) => b.homeScore + b.awayScore - (a.homeScore + a.awayScore));
       default:
         return items;
     }

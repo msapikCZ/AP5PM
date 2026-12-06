@@ -57,7 +57,6 @@ export class HistoryPage implements OnInit {
     },
   ];
 
-
   private async presentToast(message: string): Promise<void> {
     const toast = await this.toastController.create({ message, duration: 1500, position: 'top' });
     await toast.present();
@@ -85,5 +84,4 @@ export class HistoryPage implements OnInit {
     const target = event.target as HTMLIonSearchbarElement;
     this.history.setSearch(target.value ?? '');
   }
-
 }
